@@ -11,8 +11,8 @@
 - [ ] Verify `original-upstream` tag is available remotely (Member 1)
 - [ ] Confirm collaborator access and working builds for all members
 - [ ] Add project documentation and task list (Member 1)
-- [ ] Prepare fixed easy and hard Sudoku datasets, document sources (Member 2)
-- [ ] Add correctness tests for valid, impossible and multiple-solution puzzles; verify generated puzzles have unique solutions (Member 2)
+- [x] Prepare fixed easy and hard Sudoku datasets, document sources (Member 2)
+- [x] Add correctness tests for valid, impossible and multiple-solution puzzles; verify generated puzzles have unique solutions (Member 2)
 - [ ] Prepare repeatable benchmark scripts and results format (Member 3)
 - [ ] Agree on workloads, seeds, compiler flags and measurement procedure (All)
 - [ ] Measure and profile shared baseline for solving and generation (All)
