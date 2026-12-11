@@ -1,6 +1,6 @@
 # How to run the benchmark
 
-First download the datasets. You can do this automatically using the `download-datasets.sh` script. Make sure that you are in the `benchmark` folder!
+First make sure you have the datasets. You can automatically download them using the `download-datasets.sh` script.
 
 *TODO:*
 - create a benchmark script that runs a benchmark for each seperate file
@@ -11,4 +11,4 @@ First download the datasets. You can do this automatically using the `download-d
 
 The datasets are very similar to the ones used in ![https://github.com/t-dillon/tdoku/tree/master/benchmarks](https://github.com/t-dillon/tdoku/tree/master/benchmarks). They are downloaded from hugging face ![https://huggingface.co/datasets/sapientinc/sudoku-extreme](https://huggingface.co/datasets/sapientinc/sudoku-extreme), containing most of the tdoku files. `gen_puzzles` is added for non-single solution problems.
 
-All files except `gen_puzzles` follow the form `problem,solution`. `gen_puzzles` instead has just the problems, because there may be 0, 1, or 2+ solutions to a problem.
+All files except `gen_puzzles` follow the form `problem,solution`. `gen_puzzles` has just the problems instead, because there isn't just a single soltion (there may be 0 or even several 1000s).
