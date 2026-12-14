@@ -1058,16 +1058,17 @@ exit_loop:
 				for (int row=0; row<ROW_COL_SEC_SIZE; row++){
 					int position = rowColumnToCell(row,column);
 					int valPos = getPossibilityIndex(valIndex,position);
-					colMask[column] |= (possibilities[valPos] == 0) << row;
+					colMask[valIndex] |= (possibilities[valPos] == 0) << row;
 				}
 			}
 			for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
 				for (int valIndex2=valIndex+1; valIndex2<ROW_COL_SEC_SIZE; valIndex2++){
 					int overlap = colMask[valIndex] & colMask[valIndex2];
 					if (__builtin_popcount(overlap) == 2) {
+						if (colMask[valIndex] != overlap || colMask[valIndex2] != overlap) continue;
+
 						int r1 = __builtin_ctz(overlap);
 						int r2 = __builtin_ctz(overlap & (overlap - 1));
-						if (colMask[r1] != overlap || colMask[r2] != overlap) continue;
 
 						bool doneSomething = false;
 
@@ -1105,16 +1106,17 @@ exit_loop:
 				for (int secInd=0; secInd<ROW_COL_SEC_SIZE; secInd++){
 					int position = sectionToCell(section,secInd);
 					int valPos = getPossibilityIndex(valIndex,position);
-					sectionMask[section] |= (possibilities[valPos] == 0) << secInd;
+					sectionMask[valIndex] |= (possibilities[valPos] == 0) << secInd;
 				}
 			}
 			for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
 				for (int valIndex2=valIndex+1; valIndex2<ROW_COL_SEC_SIZE; valIndex2++){
 					int overlap = sectionMask[valIndex] & sectionMask[valIndex2];
 					if (__builtin_popcount(overlap) == 2) {
+						if (sectionMask[valIndex] != overlap || sectionMask[valIndex2] != overlap) continue;
+
 						int s1 = __builtin_ctz(overlap);
 						int s2 = __builtin_ctz(overlap & (overlap - 1));
-						if (sectionMask[s1] != overlap || sectionMask[s2] != overlap) continue;
 
 						bool doneSomething = false;
 
@@ -1152,16 +1154,17 @@ exit_loop:
 				for (int column=0; column<ROW_COL_SEC_SIZE; column++){
 					int position = rowColumnToCell(row,column);
 					int valPos = getPossibilityIndex(valIndex,position);
-					rowMask[row] |= (possibilities[valPos] == 0) << column;
+					rowMask[valIndex] |= (possibilities[valPos] == 0) << column;
 				}
 			}
 			for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
 				for (int valIndex2=valIndex+1; valIndex2<ROW_COL_SEC_SIZE; valIndex2++){
 					int overlap = rowMask[valIndex] & rowMask[valIndex2];
 					if (__builtin_popcount(overlap) == 2) {
+						if (rowMask[valIndex] != overlap || rowMask[valIndex2] != overlap) continue;
+
 						int c1 = __builtin_ctz(overlap);
 						int c2 = __builtin_ctz(overlap & (overlap - 1));
-						if (rowMask[c1] != overlap || rowMask[c2] != overlap) continue;
 
 						bool doneSomething = false;
 
