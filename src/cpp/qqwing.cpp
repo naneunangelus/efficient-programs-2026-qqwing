@@ -1058,7 +1058,7 @@ exit_loop:
 				for (int row=0; row<ROW_COL_SEC_SIZE; row++){
 					int position = rowColumnToCell(row,column);
 					int valPos = getPossibilityIndex(valIndex,position);
-					colMask[valIndex] = (possibilities[valPos] == 0) << row;
+					colMask[column] |= (possibilities[valPos] == 0) << row;
 				}
 			}
 			for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
@@ -1088,7 +1088,7 @@ exit_loop:
 							}
 						}
 						if (doneSomething){
-							if (logHistory || recordHistory) addHistoryItem(new LogItem(round, LogItem::HIDDEN_PAIR_ROW, valIndex+1, rowColumnToCell(r1,column)));
+							if (logHistory || recordHistory) addHistoryItem(new LogItem(round, LogItem::HIDDEN_PAIR_COLUMN, valIndex+1, rowColumnToCell(r1,column)));
 							return true;
 						}
 					}
@@ -1105,7 +1105,7 @@ exit_loop:
 				for (int secInd=0; secInd<ROW_COL_SEC_SIZE; secInd++){
 					int position = sectionToCell(section,secInd);
 					int valPos = getPossibilityIndex(valIndex,position);
-					sectionMask[valIndex] = (possibilities[valPos] == 0) << secInd;
+					sectionMask[section] |= (possibilities[valPos] == 0) << secInd;
 				}
 			}
 			for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
@@ -1152,7 +1152,7 @@ exit_loop:
 				for (int column=0; column<ROW_COL_SEC_SIZE; column++){
 					int position = rowColumnToCell(row,column);
 					int valPos = getPossibilityIndex(valIndex,position);
-					rowMask[valIndex] = (possibilities[valPos] == 0) << column;
+					rowMask[row] |= (possibilities[valPos] == 0) << column;
 				}
 			}
 			for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
