@@ -1053,63 +1053,43 @@ exit_loop:
 
 	bool SudokuBoard::hiddenPairInColumn(int round){
 		for (int column=0; column<ROW_COL_SEC_SIZE; column++){
+			int colMask[ROW_COL_SEC_SIZE] = {0};
 			for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
-				int r1 = -1;
-				int r2 = -1;
-				int valCount = 0;
 				for (int row=0; row<ROW_COL_SEC_SIZE; row++){
 					int position = rowColumnToCell(row,column);
 					int valPos = getPossibilityIndex(valIndex,position);
-					if (possibilities[valPos] == 0){
-						if (r1 == -1 || r1 == row){
-							r1 = row;
-						} else if (r2 == -1 || r2 == row){
-							r2 = row;
-						}
-						valCount++;
-						if (valCount > 2) goto continue_outer;
-					}
+					colMask[valIndex] = (possibilities[valPos] == 0) << row;
 				}
-continue_outer:
-				if (valCount==2){
-					for (int valIndex2=valIndex+1; valIndex2<ROW_COL_SEC_SIZE; valIndex2++){
-						int r3 = -1;
-						int r4 = -1;
-						int valCount2 = 0;
-						for (int row=0; row<ROW_COL_SEC_SIZE; row++){
-							int position = rowColumnToCell(row,column);
-							int valPos = getPossibilityIndex(valIndex2,position);
-							if (possibilities[valPos] == 0){
-								if (r3 == -1 || r3 == row){
-									r3 = row;
-								} else if (r4 == -1 || r4 == row){
-									r4 = row;
+			}
+			for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
+				for (int valIndex2=valIndex+1; valIndex2<ROW_COL_SEC_SIZE; valIndex2++){
+					int overlap = colMask[valIndex] & colMask[valIndex2];
+					if (__builtin_popcount(overlap) == 2) {
+						int r1 = __builtin_ctz(overlap);
+						int r2 = __builtin_ctz(overlap & (overlap - 1));
+						if (colMask[r1] != overlap || colMask[r2] != overlap) continue;
+
+						bool doneSomething = false;
+
+						for (int valIndex3=0; valIndex3<ROW_COL_SEC_SIZE; valIndex3++){
+							if (valIndex3 != valIndex && valIndex3 != valIndex2){
+								int position1 = rowColumnToCell(r1,column);
+								int position2 = rowColumnToCell(r2,column);
+								int valPos1 = getPossibilityIndex(valIndex3,position1);
+								int valPos2 = getPossibilityIndex(valIndex3,position2);
+								if (possibilities[valPos1] == 0){
+									eliminateCandidate(valPos1,position1,valIndex3,round);
+									doneSomething = true;
 								}
-								valCount2++;
+								if (possibilities[valPos2] == 0){
+									eliminateCandidate(valPos2,position2,valIndex3,round);
+									doneSomething = true;
+								}
 							}
 						}
-						if (valCount2==2 && r1==r3 && r2==r4){
-							bool doneSomething = false;
-							for (int valIndex3=0; valIndex3<ROW_COL_SEC_SIZE; valIndex3++){
-								if (valIndex3 != valIndex && valIndex3 != valIndex2){
-									int position1 = rowColumnToCell(r1,column);
-									int position2 = rowColumnToCell(r2,column);
-									int valPos1 = getPossibilityIndex(valIndex3,position1);
-									int valPos2 = getPossibilityIndex(valIndex3,position2);
-									if (possibilities[valPos1] == 0){
-										eliminateCandidate(valPos1,position1,valIndex3,round);
-										doneSomething = true;
-									}
-									if (possibilities[valPos2] == 0){
-										eliminateCandidate(valPos2,position2,valIndex3,round);
-										doneSomething = true;
-									}
-								}
-							}
-							if (doneSomething){
-								if (logHistory || recordHistory) addHistoryItem(new LogItem(round, LogItem::HIDDEN_PAIR_COLUMN, valIndex+1, rowColumnToCell(r1,column)));
-								return true;
-							}
+						if (doneSomething){
+							if (logHistory || recordHistory) addHistoryItem(new LogItem(round, LogItem::HIDDEN_PAIR_ROW, valIndex+1, rowColumnToCell(r1,column)));
+							return true;
 						}
 					}
 				}
@@ -1120,65 +1100,43 @@ continue_outer:
 
 	bool SudokuBoard::hiddenPairInSection(int round){
 		for (int section=0; section<ROW_COL_SEC_SIZE; section++){
+			int sectionMask[ROW_COL_SEC_SIZE] = {0};
 			for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
-				int si1 = -1;
-				int si2 = -1;
-				int valCount = 0;
 				for (int secInd=0; secInd<ROW_COL_SEC_SIZE; secInd++){
 					int position = sectionToCell(section,secInd);
 					int valPos = getPossibilityIndex(valIndex,position);
-					if (possibilities[valPos] == 0){
-						if (si1 == -1 || si1 == secInd){
-							si1 = secInd;
-						} else if (si2 == -1 || si2 == secInd){
-							si2 = secInd;
-						}
-						valCount++;
-						if (valCount > 2) goto continue_outer;
-					}
+					sectionMask[valIndex] = (possibilities[valPos] == 0) << secInd;
 				}
-continue_outer:
-				if (valCount==2){
-					for (int valIndex2=valIndex+1; valIndex2<ROW_COL_SEC_SIZE; valIndex2++){
-						int si3 = -1;
-						int si4 = -1;
-						int valCount2 = 0;
-						for (int secInd=0; secInd<ROW_COL_SEC_SIZE; secInd++){
-							int position = sectionToCell(section,secInd);
-							int valPos = getPossibilityIndex(valIndex2,position);
-							if (possibilities[valPos] == 0){
-								if (si3 == -1 || si3 == secInd){
-									si3 = secInd;
-								} else if (si4 == -1 || si4 == secInd){
-									si4 = secInd;
+			}
+			for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
+				for (int valIndex2=valIndex+1; valIndex2<ROW_COL_SEC_SIZE; valIndex2++){
+					int overlap = sectionMask[valIndex] & sectionMask[valIndex2];
+					if (__builtin_popcount(overlap) == 2) {
+						int s1 = __builtin_ctz(overlap);
+						int s2 = __builtin_ctz(overlap & (overlap - 1));
+						if (sectionMask[s1] != overlap || sectionMask[s2] != overlap) continue;
+
+						bool doneSomething = false;
+
+						for (int valIndex3=0; valIndex3<ROW_COL_SEC_SIZE; valIndex3++){
+							if (valIndex3 != valIndex && valIndex3 != valIndex2){
+								int position1 = sectionToCell(section,s1);
+								int position2 = sectionToCell(section,s2);
+								int valPos1 = getPossibilityIndex(valIndex3,position1);
+								int valPos2 = getPossibilityIndex(valIndex3,position2);
+								if (possibilities[valPos1] == 0){
+									eliminateCandidate(valPos1,position1,valIndex3,round);
+									doneSomething = true;
 								}
-								valCount2++;
-								if (valCount2 > 2) goto continue_outer2;
+								if (possibilities[valPos2] == 0){
+									eliminateCandidate(valPos2,position2,valIndex3,round);
+									doneSomething = true;
+								}
 							}
 						}
-continue_outer2:
-						if (valCount2==2 && si1==si3 && si2==si4){
-							bool doneSomething = false;
-							for (int valIndex3=0; valIndex3<ROW_COL_SEC_SIZE; valIndex3++){
-								if (valIndex3 != valIndex && valIndex3 != valIndex2){
-									int position1 = sectionToCell(section,si1);
-									int position2 = sectionToCell(section,si2);
-									int valPos1 = getPossibilityIndex(valIndex3,position1);
-									int valPos2 = getPossibilityIndex(valIndex3,position2);
-									if (possibilities[valPos1] == 0){
-										eliminateCandidate(valPos1,position1,valIndex3,round);
-										doneSomething = true;
-									}
-									if (possibilities[valPos2] == 0){
-										eliminateCandidate(valPos2,position2,valIndex3,round);
-										doneSomething = true;
-									}
-								}
-							}
-							if (doneSomething){
-								if (logHistory || recordHistory) addHistoryItem(new LogItem(round, LogItem::HIDDEN_PAIR_SECTION, valIndex+1, sectionToCell(section,si1)));
-								return true;
-							}
+						if (doneSomething){
+							if (logHistory || recordHistory) addHistoryItem(new LogItem(round, LogItem::HIDDEN_PAIR_SECTION, valIndex+1, sectionToCell(section,s1)));
+							return true;
 						}
 					}
 				}
@@ -1189,70 +1147,49 @@ continue_outer2:
 
 	bool SudokuBoard::hiddenPairInRow(int round){
 		for (int row=0; row<ROW_COL_SEC_SIZE; row++){
+			int rowMask[ROW_COL_SEC_SIZE] = {0};
 			for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
-				int c1 = -1;
-				int c2 = -1;
-				int valCount = 0;
 				for (int column=0; column<ROW_COL_SEC_SIZE; column++){
 					int position = rowColumnToCell(row,column);
 					int valPos = getPossibilityIndex(valIndex,position);
-					if (possibilities[valPos] == 0){
-						if (c1 == -1 || c1 == column){
-							c1 = column;
-						} else if (c2 == -1 || c2 == column){
-							c2 = column;
-						}
-						valCount++;
-						if (valCount > 2) goto continue_outer;
-					}
+					rowMask[valIndex] = (possibilities[valPos] == 0) << column;
 				}
-continue_outer:
-				if (valCount==2){
-					for (int valIndex2=valIndex+1; valIndex2<ROW_COL_SEC_SIZE; valIndex2++){
-						int c3 = -1;
-						int c4 = -1;
-						int valCount2 = 0;
-						for (int column=0; column<ROW_COL_SEC_SIZE; column++){
-							int position = rowColumnToCell(row,column);
-							int valPos = getPossibilityIndex(valIndex2,position);
-							if (possibilities[valPos] == 0){
-								if (c3 == -1 || c3 == column){
-									c3 = column;
-								} else if (c4 == -1 || c4 == column){
-									c4 = column;
+			}
+			for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
+				for (int valIndex2=valIndex+1; valIndex2<ROW_COL_SEC_SIZE; valIndex2++){
+					int overlap = rowMask[valIndex] & rowMask[valIndex2];
+					if (__builtin_popcount(overlap) == 2) {
+						int c1 = __builtin_ctz(overlap);
+						int c2 = __builtin_ctz(overlap & (overlap - 1));
+						if (rowMask[c1] != overlap || rowMask[c2] != overlap) continue;
+
+						bool doneSomething = false;
+
+						for (int valIndex3=0; valIndex3<ROW_COL_SEC_SIZE; valIndex3++){
+							if (valIndex3 != valIndex && valIndex3 != valIndex2){
+								int position1 = rowColumnToCell(row,c1);
+								int position2 = rowColumnToCell(row,c2);
+								int valPos1 = getPossibilityIndex(valIndex3,position1);
+								int valPos2 = getPossibilityIndex(valIndex3,position2);
+								if (possibilities[valPos1] == 0){
+									eliminateCandidate(valPos1,position1,valIndex3,round);
+									doneSomething = true;
 								}
-								valCount2++;
-								if (valCount2 > 2) goto continue_outer2;
+								if (possibilities[valPos2] == 0){
+									eliminateCandidate(valPos2,position2,valIndex3,round);
+									doneSomething = true;
+								}
 							}
 						}
-continue_outer2:
-						if (valCount2==2 && c1==c3 && c2==c4){
-							bool doneSomething = false;
-							for (int valIndex3=0; valIndex3<ROW_COL_SEC_SIZE; valIndex3++){
-								if (valIndex3 != valIndex && valIndex3 != valIndex2){
-									int position1 = rowColumnToCell(row,c1);
-									int position2 = rowColumnToCell(row,c2);
-									int valPos1 = getPossibilityIndex(valIndex3,position1);
-									int valPos2 = getPossibilityIndex(valIndex3,position2);
-									if (possibilities[valPos1] == 0){
-										eliminateCandidate(valPos1,position1,valIndex3,round);
-										doneSomething = true;
-									}
-									if (possibilities[valPos2] == 0){
-										eliminateCandidate(valPos2,position2,valIndex3,round);
-										doneSomething = true;
-									}
-								}
-							}
-							if (doneSomething){
-								if (logHistory || recordHistory) addHistoryItem(new LogItem(round, LogItem::HIDDEN_PAIR_ROW, valIndex+1, rowColumnToCell(row,c1)));
-								return true;
-							}
+						if (doneSomething){
+							if (logHistory || recordHistory) addHistoryItem(new LogItem(round, LogItem::HIDDEN_PAIR_ROW, valIndex+1, rowColumnToCell(row,c1)));
+							return true;
 						}
 					}
 				}
 			}
 		}
+
 		return false;
 	}
 
