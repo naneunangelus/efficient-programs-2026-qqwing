@@ -1764,29 +1764,61 @@ exit_loop:
 		return SudokuBoard::ROTATE90; // NOTE: default action
 	}
 
+	static int colLut[] = {
+		0, 1, 2,  3, 4, 5,  6, 7, 8,
+		0, 1, 2,  3, 4, 5,  6, 7, 8,
+		0, 1, 2,  3, 4, 5,  6, 7, 8,
+		0, 1, 2,  3, 4, 5,  6, 7, 8,
+		0, 1, 2,  3, 4, 5,  6, 7, 8,
+		0, 1, 2,  3, 4, 5,  6, 7, 8,
+		0, 1, 2,  3, 4, 5,  6, 7, 8,
+		0, 1, 2,  3, 4, 5,  6, 7, 8,
+		0, 1, 2,  3, 4, 5,  6, 7, 8
+	};
 	/**
 	 * Given the index of a cell (0-80) calculate
 	 * the column (0-8) in which that cell resides.
 	 */
 	static inline int cellToColumn(int cell){
-		return cell%ROW_COL_SEC_SIZE;
+		return colLut[cell];
 	}
 
+	static int rowLut[] = {
+		0, 0, 0,  0, 0, 0,  0, 0, 0,
+		1, 1, 1,  1, 1, 1,  1, 1, 1,
+		2, 2, 2,  2, 2, 2,  2, 2, 2,
+		3, 3, 3,  3, 3, 3,  3, 3, 3,
+		4, 4, 4,  4, 4, 4,  4, 4, 4,
+		5, 5, 5,  5, 5, 5,  5, 5, 5,
+		6, 6, 6,  6, 6, 6,  6, 6, 6,
+		7, 7, 7,  7, 7, 7,  7, 7, 7,
+		8, 8, 8,  8, 8, 8,  8, 8, 8
+	};
 	/**
 	 * Given the index of a cell (0-80) calculate
 	 * the row (0-8) in which it resides.
 	 */
 	static inline int cellToRow(int cell){
-		return cell/ROW_COL_SEC_SIZE;
+		return rowLut[cell];
 	}
 
+	static int sectionLut[] = {
+		0, 0, 0,  1, 1, 1,  2, 2, 2,
+		0, 0, 0,  1, 1, 1,  2, 2, 2,
+		0, 0, 0,  1, 1, 1,  2, 2, 2,
+		3, 3, 3,  4, 4, 4,  5, 5, 5,
+		3, 3, 3,  4, 4, 4,  5, 5, 5,
+		3, 3, 3,  4, 4, 4,  5, 5, 5,
+		6, 6, 6,  7, 7, 7,  8, 8, 8,
+		6, 6, 6,  7, 7, 7,  8, 8, 8,
+		6, 6, 6,  7, 7, 7,  8, 8, 8
+	};
 	/**
 	 * Given the index of a cell (0-80) calculate
 	 * the section (0-8) in which it resides.
 	 */
 	static inline int cellToSection(int cell){
-		return (cell/SEC_GROUP_SIZE*GRID_SIZE)
-				+ (cellToColumn(cell)/GRID_SIZE);
+		return sectionLut[cell];
 	}
 
 	/**
