@@ -850,6 +850,7 @@ namespace qqwing {
 								colBox = i;
 							} else {
 								inOneBox = false;
+								goto exit_loop;
 							}
 						}
 
@@ -878,6 +879,7 @@ namespace qqwing {
 						return true;
 					}
 				}
+exit_loop:
 			}
 		}
 		return false;
@@ -899,11 +901,13 @@ namespace qqwing {
 								rowBox = i;
 							} else {
 								inOneBox = false;
+								goto exit_loop;
 							}
 						}
 
 					}
 				}}
+exit_loop:
 				if (inOneBox && rowBox != -1){
 					bool doneSomething = false;
 					int column = GRID_SIZE*rowBox;
@@ -979,7 +983,6 @@ namespace qqwing {
 		for (int valIndex=0; valIndex<ROW_COL_SEC_SIZE; valIndex++){
 			for (int section=0; section<ROW_COL_SEC_SIZE; section++){
 				int secStart = sectionToFirstCell(section);
-				bool inOneCol = true;
 				int boxCol = -1;
 				{for (int i=0; i<GRID_SIZE; i++){
 					for (int j=0; j<GRID_SIZE; j++){
@@ -989,12 +992,12 @@ namespace qqwing {
 							if (boxCol == -1 || boxCol == i){
 								boxCol = i;
 							} else {
-								inOneCol = false;
+								goto exit_loop;
 							}
 						}
 					}
 				}}
-				if (inOneCol && boxCol != -1){
+				if (boxCol != -1){
 					bool doneSomething = false;
 					int col = cellToColumn(secStart) + boxCol;
 					int colStart = columnToFirstCell(col);
@@ -1013,6 +1016,7 @@ namespace qqwing {
 						return true;
 					}
 				}
+exit_loop:
 			}
 		}
 		return false;
@@ -1063,8 +1067,10 @@ namespace qqwing {
 							r2 = row;
 						}
 						valCount++;
+						if (valCount > 2) goto continue_outer;
 					}
 				}
+continue_outer:
 				if (valCount==2){
 					for (int valIndex2=valIndex+1; valIndex2<ROW_COL_SEC_SIZE; valIndex2++){
 						int r3 = -1;
@@ -1128,8 +1134,10 @@ namespace qqwing {
 							si2 = secInd;
 						}
 						valCount++;
+						if (valCount > 2) goto continue_outer;
 					}
 				}
+continue_outer:
 				if (valCount==2){
 					for (int valIndex2=valIndex+1; valIndex2<ROW_COL_SEC_SIZE; valIndex2++){
 						int si3 = -1;
@@ -1145,8 +1153,10 @@ namespace qqwing {
 									si4 = secInd;
 								}
 								valCount2++;
+								if (valCount2 > 2) goto continue_outer2;
 							}
 						}
+continue_outer2:
 						if (valCount2==2 && si1==si3 && si2==si4){
 							bool doneSomething = false;
 							for (int valIndex3=0; valIndex3<ROW_COL_SEC_SIZE; valIndex3++){
@@ -1193,8 +1203,10 @@ namespace qqwing {
 							c2 = column;
 						}
 						valCount++;
+						if (valCount > 2) goto continue_outer;
 					}
 				}
+continue_outer:
 				if (valCount==2){
 					for (int valIndex2=valIndex+1; valIndex2<ROW_COL_SEC_SIZE; valIndex2++){
 						int c3 = -1;
@@ -1210,8 +1222,10 @@ namespace qqwing {
 									c4 = column;
 								}
 								valCount2++;
+								if (valCount2 > 2) goto continue_outer2;
 							}
 						}
+continue_outer2:
 						if (valCount2==2 && c1==c3 && c2==c4){
 							bool doneSomething = false;
 							for (int valIndex3=0; valIndex3<ROW_COL_SEC_SIZE; valIndex3++){
@@ -1249,6 +1263,66 @@ namespace qqwing {
 				int row = cellToRow(position);
 				int column = cellToColumn(position);
 				int section = cellToSectionStartCell(position);
+				// for (int col=0; col<ROW_COL_SEC_SIZE; col++){
+				// 	if (col == column) continue;
+				// 	int position2 = rowColumnToCell(row,col);
+				// 	int possibilities2 = countPossibilities(position2);
+				// 	if (possibilities2 == 2 && arePossibilitiesSame(position, position2)){
+				// 		bool doneSomething = false;
+				// 		for (int column2=0; column2<ROW_COL_SEC_SIZE; column2++){
+				// 			int position3 = rowColumnToCell(row,column2);
+				// 			if (position3 != position && position3 != position2 && removePossibilitiesInOneFromTwo(position, position3, round)){
+				// 				doneSomething = true;
+				// 			}
+				// 		}
+				// 		if (doneSomething){
+				// 			if (logHistory || recordHistory) addHistoryItem(new LogItem(round, LogItem::NAKED_PAIR_ROW, 0, position));
+				// 			return true;
+				// 		}
+				// 	}
+				// }
+				// for (int row1=0; row1<ROW_COL_SEC_SIZE; row1++){
+				// 	if (row1 == row) continue;
+				// 	int position2 = rowColumnToCell(row1,column);
+				// 	int possibilities2 = countPossibilities(position2);
+				// 	if (possibilities2 == 2 && arePossibilitiesSame(position, position2)){
+				// 		bool doneSomething = false;
+				// 		for (int row2=0; row2<ROW_COL_SEC_SIZE; row2++){
+				// 			int position3 = rowColumnToCell(row2,column);
+				// 			if (position3 != position && position3 != position2 && removePossibilitiesInOneFromTwo(position, position3, round)){
+				// 				doneSomething = true;
+				// 			}
+				// 		}
+				// 		if (doneSomething){
+				// 			if (logHistory || recordHistory) addHistoryItem(new LogItem(round, LogItem::NAKED_PAIR_COLUMN, 0, position));
+				// 			return true;
+				// 		}
+				// 	}
+				// }
+				// {for (int io=0; io<GRID_SIZE; io++){
+				// 	for (int jo=0; jo<GRID_SIZE; jo++){
+				// 		if (section+io+(ROW_COL_SEC_SIZE*jo) == position) continue;
+				// 		int position2=section+io+(ROW_COL_SEC_SIZE*jo);
+				// 		int possibilities2 = countPossibilities(position2);
+				// 		if (possibilities2 == 2 && arePossibilitiesSame(position, position2)){
+				// 			bool doneSomething = false;
+				// 			{for (int i=0; i<GRID_SIZE; i++){
+				// 				for (int j=0; j<GRID_SIZE; j++){
+				// 					int position3=section+i+(ROW_COL_SEC_SIZE*j);
+				// 					if (position3 != position && position3 != position2 && removePossibilitiesInOneFromTwo(position, position3, round)){
+				// 						doneSomething = true;
+				// 					}
+				// 				}
+				// 			}}
+				// 			if (doneSomething){
+				// 				if (logHistory || recordHistory) addHistoryItem(new LogItem(round, LogItem::NAKED_PAIR_SECTION, 0, position));
+				// 				return true;
+				// 			}
+				// 		}
+				// 	}
+				// }}
+
+
 				for (int position2=position; position2<BOARD_SIZE; position2++){
 					if (position != position2){
 						int possibilities2 = countPossibilities(position2);
@@ -1319,6 +1393,7 @@ namespace qqwing {
 					int valPos = getPossibilityIndex(valIndex,position);
 					if (possibilities[valPos] == 0){
 						count++;
+						if (count > 1) break;
 						lastPosition = position;
 					}
 				}
@@ -1349,6 +1424,7 @@ namespace qqwing {
 					int valPos = getPossibilityIndex(valIndex,position);
 					if (possibilities[valPos] == 0){
 						count++;
+						if (count > 1) break;
 						lastPosition = position;
 					}
 				}
@@ -1381,10 +1457,12 @@ namespace qqwing {
 						int valPos = getPossibilityIndex(valIndex,position);
 						if (possibilities[valPos] == 0){
 							count++;
+							if (count > 1) goto exit_loop;
 							lastPosition = position;
 						}
 					}
 				}}
+exit_loop:
 				if (count == 1){
 					int value = valIndex+1;
 					if (logHistory || recordHistory) addHistoryItem(new LogItem(round, LogItem::HIDDEN_SINGLE_SECTION, value, lastPosition));
